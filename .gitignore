@@ -1,0 +1,28 @@
+# secrets - never commit
+.env
+.env.*
+!.env.example
+credentials/
+*token*.json
+*service*account*.json
+client_secret*.json
+cookies*.txt
+
+# data
+*.db
+*.db-*
+*.csv
+leads/
+outbox/
+inbox/
+
+# build / deps
+node_modules/
+out/
+dist/
+build/
+__pycache__/
+*.pyc
+.venv/
+.cache/
+*.log

@@ -1,0 +1,11 @@
+google-genai>=1.0.0
+requests>=2.32.0
+python-dotenv>=1.0.1
+PyYAML>=6.0.2
+# Reel transcription (Colab port: yt-dlp downloads audio, faster-whisper transcribes locally)
+yt-dlp>=2024.10.0
+faster-whisper>=1.0.3
+# Reel auto-discovery (Apify instagram-scraper - ~$0.008 per lead)
+apify-client>=1.7.0
+# Local CRM dashboard
+flask>=3.0.0

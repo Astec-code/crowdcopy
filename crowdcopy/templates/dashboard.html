@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CrowdCopy CRM</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f5f6fa; --panel:#fff; --line:#edf0f5; --line2:#e6e9f0;
+    --ink:#1a2233; --muted:#7a869a; --faint:#9aa5b8;
+    --brand:#4f6bff; --brand-soft:#eef1ff;
+    --blue:#2563eb; --green:#16a34a; --violet:#7c3aed; --amber:#f59e0b; --red:#dc2626;
+  }
+  *{font-family:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-sizing:border-box;}
+  html,body{height:100%;}
+  body{margin:0;background:var(--bg);color:var(--ink);}
+  ::-webkit-scrollbar{width:10px;height:10px;}
+  ::-webkit-scrollbar-thumb{background:#d4d9e3;border-radius:6px;border:2px solid var(--bg);}
+  .app{display:flex;min-height:100vh;}
+
+  /* ---------- sidebar (light) ---------- */
+  .side{width:236px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line2);
+        position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:0 14px;}
+  .brand{display:flex;align-items:center;gap:11px;padding:20px 8px 18px;}
+  .brand .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#5b7bff,#8b5cf6);
+        display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:18px;
+        box-shadow:0 8px 18px -6px rgba(91,123,255,.7);}
+  .sect{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);
+        padding:16px 12px 7px;font-weight:700;}
+  .nav{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:11px;color:#5b6577;
+       font-size:13.5px;font-weight:500;cursor:pointer;transition:.13s;margin-bottom:2px;}
+  .nav:hover{background:#f5f7fb;color:var(--ink);}
+  .nav.active{background:var(--brand-soft);color:var(--brand);font-weight:600;}
+  .nav-ico{width:18px;height:18px;flex-shrink:0;color:#9aa5b8;}
+  .nav.active .nav-ico{color:var(--brand);}
+  .nav .cnt{margin-left:auto;font-size:11px;font-weight:700;background:#eef1f6;color:#8a93a5;padding:1px 8px;border-radius:9999px;}
+  .nav.active .cnt{background:#fff;color:var(--brand);}
+  .promo{margin:14px 4px;border-radius:16px;padding:16px;color:#fff;
+         background:linear-gradient(150deg,#6a7bff,#9b6cff);position:relative;overflow:hidden;}
+  .promo h4{font-weight:700;font-size:13.5px;margin:0 0 4px;}
+  .promo p{font-size:11.5px;opacity:.9;margin:0 0 11px;line-height:1.4;}
+  .promo .b{background:#fff;color:#5b54ff;font-weight:700;font-size:12px;border-radius:9px;padding:7px 12px;border:none;cursor:pointer;width:100%;}
+
+  /* ---------- main ---------- */
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar{padding:22px 30px 6px;display:flex;align-items:flex-start;gap:16px;}
+  .hello{font-size:23px;font-weight:800;letter-spacing:-.01em;}
+  .hello-sub{font-size:13px;color:var(--muted);margin-top:3px;}
+  .pillbox{display:flex;align-items:center;gap:10px;margin-left:auto;}
+  .datepill{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line2);border-radius:11px;
+            padding:9px 13px;font-size:12.5px;font-weight:600;color:#46506180;color:#516074;}
+  .iconcircle{width:38px;height:38px;border-radius:11px;background:#fff;border:1px solid var(--line2);
+              display:flex;align-items:center;justify-content:center;color:#6b7588;cursor:pointer;position:relative;}
+  .iconcircle:hover{background:#f5f7fb;}
+  .me{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#34d399,#10b981);
+      color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;}
+  .search{position:relative;flex:1;max-width:340px;}
+  .search input{width:100%;padding:9px 12px 9px 36px;border:1px solid var(--line2);border-radius:11px;font-size:13px;background:#fff;outline:none;}
+  .search input:focus{border-color:#b9c4ff;box-shadow:0 0 0 3px rgba(79,107,255,.13);}
+  .search svg{position:absolute;left:11px;top:9.5px;width:16px;height:16px;color:#9aa4b5;}
+  .content{padding:14px 30px 90px;}
+
+  /* ---------- cards ---------- */
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 3px rgba(16,23,39,.03);}
+  .card-h{padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);}
+  .card-t{font-weight:700;font-size:15px;}
+
+  /* kpi */
+  .kpi{padding:18px 18px;border-radius:18px;background:#fff;border:1px solid var(--line);box-shadow:0 1px 3px rgba(16,23,39,.03);
+       transition:.15s;}
+  .kpi:hover{transform:translateY(-2px);box-shadow:0 12px 26px -16px rgba(16,23,39,.3);}
+  .kpi .tile{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:13px;}
+  .kpi .lab{font-size:12.5px;color:var(--muted);font-weight:500;}
+  .kpi .num{font-size:28px;font-weight:800;line-height:1.15;margin-top:1px;}
+  .trend{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;margin-top:7px;}
+  .trend.up{color:#16a34a;} .trend.flat{color:#94a0b2;}
+
+  /* funnel */
+  .fstage{display:flex;align-items:center;gap:13px;margin-bottom:13px;}
+  .fbar{height:42px;border-radius:11px;color:#fff;display:flex;align-items:center;padding:0 14px;font-weight:800;font-size:16px;min-width:46px;transition:width .5s;}
+  .ftext b{font-size:13px;font-weight:700;} .ftext span{display:block;font-size:11.5px;color:var(--faint);}
+
+  /* recent activity */
+  .act{display:flex;align-items:center;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);}
+  .act:last-child{border-bottom:none;}
+  .act .ai{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .act .at{font-size:12.5px;line-height:1.35;} .act .aw{margin-left:auto;font-size:11px;color:var(--faint);white-space:nowrap;}
+
+  /* table */
+  table{width:100%;border-collapse:collapse;}
+  thead th{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);font-weight:700;text-align:left;
+           padding:11px 16px;background:#fbfcfe;border-bottom:1px solid var(--line);}
+  tbody td{padding:10px 16px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle;}
+  tbody tr:hover{background:#f8faff;} tbody tr.sel{background:#eef2ff !important;}
+  .avatar{width:32px;height:32px;border-radius:10px;color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+
+  .ck{width:16px;height:16px;border:1.5px solid #c4ccda;border-radius:5px;cursor:pointer;appearance:none;-webkit-appearance:none;position:relative;transition:.12s;flex-shrink:0;}
+  .ck:hover{border-color:#8ea0ff;} .ck:checked{background:var(--brand);border-color:var(--brand);}
+  .ck:checked::after{content:'';position:absolute;left:4.5px;top:1.5px;width:4px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg);}
+
+  .badge{padding:3px 10px;border-radius:9999px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:5px;}
+  .b-new{background:#f1f5f9;color:#64748b;} .b-awaiting_reply{background:#eef2ff;color:#4338ca;}
+  .b-replied{background:#dcfce7;color:#15803d;} .b-dead{background:#fee2e2;color:#b91c1c;}
+  .dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
+  .pri{font-size:11.5px;font-weight:600;display:inline-flex;align-items:center;gap:5px;color:#64748b;}
+  .pri-High .dot{background:#ef4444;} .pri-Medium .dot{background:#f59e0b;} .pri-Low .dot{background:#cbd5e1;}
+
+  .seq{display:flex;gap:3px;}
+  .step{min-width:26px;height:21px;padding:0 5px;border-radius:6px;font-size:10px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;}
+  .s-sent{background:#ecfdf5;color:#047857;border-color:#a7f3d0;} .s-open{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;}
+  .s-rep{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe;} .s-pend{background:#f8fafc;color:#cbd5e1;border-color:#eef2f7;}
+
+  .btn{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:10px;border:1px solid transparent;cursor:pointer;transition:.13s;line-height:1;white-space:nowrap;}
+  .btn svg{width:14px;height:14px;} .btn:disabled{opacity:.45;cursor:not-allowed;}
+  .btn-primary{background:var(--brand);color:#fff;box-shadow:0 4px 12px -3px rgba(79,107,255,.55);} .btn-primary:hover:not(:disabled){background:#3f59e8;}
+  .btn-green{background:#16a34a;color:#fff;} .btn-green:hover:not(:disabled){background:#15803d;}
+  .btn-ghost{background:#fff;border-color:var(--line2);color:#516074;} .btn-ghost:hover:not(:disabled){background:#f6f8fc;}
+  .icon-btn{padding:7px;border-radius:9px;border:1px solid var(--line2);background:#fff;cursor:pointer;color:#6b7588;transition:.12s;}
+  .icon-btn:hover{background:#f6f8fc;color:#1e293b;}
+  .btn-seen{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe;} .btn-seen:hover:not(:disabled){background:#dbeafe;}
+  .btn-violet{background:#f5f3ff;color:#6d28d9;border-color:#ddd6fe;} .btn-violet:hover:not(:disabled){background:#ede9fe;}
+  .btn-redx{background:#fef2f2;color:#dc2626;border-color:#fecaca;} .btn-redx:hover:not(:disabled){background:#fee2e2;}
+
+  /* lead detail drawer */
+  .scrim{position:fixed;inset:0;background:rgba(15,23,42,.4);opacity:0;pointer-events:none;transition:.2s;z-index:60;}
+  .scrim.show{opacity:1;pointer-events:auto;}
+  .drawer{position:fixed;top:0;right:0;height:100vh;width:440px;max-width:92vw;background:#fff;z-index:61;
+          box-shadow:-20px 0 50px -20px rgba(2,8,23,.4);transform:translateX(105%);transition:transform .26s cubic-bezier(.2,.8,.2,1);
+          display:flex;flex-direction:column;}
+  .drawer.show{transform:translateX(0);}
+  .drawer-h{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:13px;}
+  .drawer-b{padding:20px 22px;overflow-y:auto;flex:1;}
+  .drawer-f{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;}
+  .fld{margin-bottom:15px;} .fld label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);font-weight:700;margin-bottom:5px;}
+  .fld input,.fld textarea,.fld select{width:100%;padding:9px 11px;border:1px solid var(--line2);border-radius:9px;font-size:13px;outline:none;font-family:inherit;}
+  .fld input:focus,.fld textarea:focus,.fld select:focus{border-color:#b9c4ff;box-shadow:0 0 0 3px rgba(79,107,255,.12);}
+  .fld textarea{resize:vertical;min-height:80px;}
+  .dseq{display:flex;flex-direction:column;gap:7px;}
+  .dseq .row{display:flex;align-items:center;gap:10px;font-size:12.5px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;}
+
+  .bulkbar{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(130px);background:#161d2e;color:#fff;
+           border-radius:15px;padding:10px 12px 10px 18px;display:flex;align-items:center;gap:8px;
+           box-shadow:0 22px 55px -12px rgba(2,8,23,.6);z-index:50;transition:transform .24s cubic-bezier(.2,.8,.2,1);}
+  .bulkbar.show{transform:translateX(-50%) translateY(0);}
+  .bulkbar .cnt{font-weight:700;font-size:13px;margin-right:6px;}
+  .bulkbar .sep{width:1px;height:22px;background:#2b3550;}
+  .bulkbar .bb{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:8px 12px;border-radius:9px;cursor:pointer;transition:.12s;color:#c2cadb;}
+  .bulkbar .bb svg{width:14px;height:14px;}
+  .bulkbar .bb.green:hover{background:#14532d;color:#bbf7d0;} .bulkbar .bb.blue:hover{background:#1e3a8a;color:#bfdbfe;}
+  .bulkbar .bb.violet:hover{background:#4c1d95;color:#ddd6fe;} .bulkbar .bb.red:hover{background:#7f1d1d;color:#fecaca;}
+  .bulkbar .bb:hover{background:#222c45;color:#fff;}
+  .hidden{display:none !important;}
+  .filterbar{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);background:#fcfcfe;flex-wrap:wrap;}
+  .fsel{font-size:12.5px;font-weight:600;color:#516074;background:#fff;border:1px solid var(--line2);border-radius:9px;padding:7px 10px;cursor:pointer;outline:none;transition:.12s;}
+  .fsel:hover{border-color:#c4ccda;} .fsel:focus{border-color:#b9c4ff;box-shadow:0 0 0 3px rgba(79,107,255,.12);}
+  .fsel.set{border-color:#b9c4ff;background:var(--brand-soft);color:var(--brand);}
+  .fclear{font-size:12px;font-weight:600;color:var(--brand);background:none;border:none;cursor:pointer;padding:6px 8px;border-radius:8px;}
+  .fclear:hover{background:var(--brand-soft);}
+  .grid3{display:grid;grid-template-columns:2fr 1fr;gap:18px;}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;}
+  @media(max-width:1100px){.grid3{grid-template-columns:1fr;}.kpis{grid-template-columns:repeat(2,1fr);}}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="side">
+    <div class="brand">
+      <div class="logo">C</div>
+      <div><div style="font-weight:800;font-size:15.5px;">CrowdCopy</div>
+           <div style="font-size:11px;color:var(--faint);margin-top:2px;">Outreach CRM</div></div>
+    </div>
+
+    <div class="sect">Workspace</div>
+    <div class="nav active" data-view="all" onclick="setView('all',this)">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+      Dashboard
+    </div>
+    <div class="nav" data-view="all" onclick="setView('all',this);scrollToLeads()">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/></svg>
+      Leads <span class="cnt">{{ all_leads|length }}</span>
+    </div>
+    <div class="nav" onclick="scrollToDue()">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      Due today <span class="cnt">{{ due|length }}</span>
+    </div>
+    <a class="nav" href="/content" style="text-decoration:none;">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+      Content analytics
+    </a>
+
+    <div class="sect">Smart views</div>
+    <div class="nav" data-view="sent" onclick="setView('sent',this);scrollToLeads()">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+      Emails sent <span class="cnt">{{ analytics.contacted }}</span>
+    </div>
+    <div class="nav" data-view="awaiting_reply" onclick="setView('awaiting_reply',this);scrollToLeads()">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+      Awaiting reply <span class="cnt">{{ overview.awaiting }}</span>
+    </div>
+    <div class="nav" data-view="seen" onclick="setView('seen',this);scrollToLeads()">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+      Seen / opened <span class="cnt">{{ analytics.opens }}</span>
+    </div>
+    <div class="nav" data-view="replied" onclick="setView('replied',this);scrollToLeads()">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17l-5-5 5-5"/><path d="M4 12h11a5 5 0 0 1 5 5v2"/></svg>
+      Replied <span class="cnt">{{ overview.replied }}</span>
+    </div>
+    <div class="nav" data-view="dead" onclick="setView('dead',this);scrollToLeads()">
+      <svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg>
+      Dead / opt-out <span class="cnt">{{ overview.dead }}</span>
+    </div>
+
+    <div class="promo">
+      <h4>Keep the streak going</h4>
+      <p>{{ due|length }} leads are due today. Clear them to keep every sequence on cadence.</p>
+      <button class="b" onclick="scrollToDue()">View due today</button>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="hello"><span id="greet">Hello</span>, there 👋</div>
+        <div class="hello-sub">Here's what's happening across your outreach today.</div>
+      </div>
+      <div class="pillbox">
+        <div class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+          <input id="search" type="text" placeholder="Search leads…" oninput="applyFilters()">
+        </div>
+        <select id="date-batch" class="fsel" style="padding:9px 11px;border-radius:11px;" onchange="onDateBatch()" title="Jump to leads contacted on a date">
+          <option value="all">📅 All dates</option>
+          {% for t in analytics.timeline|reverse %}
+            {% if t.day0 %}<option value="{{ t.date }}">{{ t.date }} · {{ t.day0 }} contacted</option>{% endif %}
+          {% endfor %}
+        </select>
+        <div id="tz-toggle" class="datepill" style="cursor:pointer;user-select:none;" onclick="toggleTZ()" title="Toggle send-time timezone">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span id="tz-label">IST</span>
+        </div>
+        <div class="iconcircle" onclick="window.location.reload()" title="Refresh">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+        </div>
+        <div class="me">V</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- KPI cards -->
+      <div class="kpis" style="margin-bottom:18px;">
+        <div class="kpi">
+          <div class="tile" style="background:#eef1ff;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4f6bff" stroke-width="2"><path d="M22 6 12 13 2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg></div>
+          <div class="lab">Contacted</div><div class="num">{{ analytics.contacted }}<span style="font-size:16px;color:#aab3c2;font-weight:600;"> / {{ analytics.total_leads }}</span></div>
+          {% set gap = analytics.total_leads - analytics.contacted %}
+          <div class="trend flat">{% if gap %}<a onclick="setView('not_sent',null)" style="color:#4f6bff;cursor:pointer;font-weight:700;">{{ gap }} not emailed yet</a>{% else %}all leads emailed{% endif %} · {{ analytics.followups }} follow-ups</div>
+        </div>
+        <div class="kpi">
+          <div class="tile" style="background:#e7f0ff;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+          <div class="lab">Open rate</div><div class="num" style="color:#2563eb;">{{ analytics.open_rate }}%</div>
+          <div class="trend {{ 'up' if analytics.opens else 'flat' }}">{{ analytics.opens }} of {{ analytics.contacted }} seen</div>
+        </div>
+        <div class="kpi">
+          <div class="tile" style="background:#f3ecff;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7c3aed" stroke-width="2"><path d="M9 17l-5-5 5-5"/><path d="M4 12h11a5 5 0 0 1 5 5v2"/></svg></div>
+          <div class="lab">Reply rate</div><div class="num" style="color:#7c3aed;">{{ analytics.reply_rate }}%</div>
+          <div class="trend {{ 'up' if analytics.replied else 'flat' }}">{{ analytics.replied }} replied</div>
+        </div>
+        <div class="kpi">
+          <div class="tile" style="background:#e8f8ee;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"/></svg></div>
+          <div class="lab">Due today</div><div class="num" style="color:#16a34a;">{{ due|length }}</div>
+          <div class="trend flat">{{ overview.awaiting }} awaiting reply</div>
+        </div>
+      </div>
+
+      <!-- activity + funnel -->
+      <div class="grid3" style="margin-bottom:18px;">
+        <div class="card">
+          <div class="card-h"><div class="card-t">Outreach activity</div>
+            <span style="font-size:11.5px;color:var(--faint);">
+              {% if analytics.has_times %}Peak send time <b style="color:#516074;">{{ "%02d:00"|format(analytics.peak_hour) }}</b> · {% endif %}{{ analytics.total_sent }} emails total</span>
+          </div>
+          <div style="padding:16px 18px;height:230px;"><canvas id="activityChart"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="card-h"><div class="card-t">Conversion funnel</div></div>
+          <div style="padding:20px 20px 8px;">
+            {% set c = analytics.funnel.contacted or 1 %}
+            <div class="fstage">
+              <div class="fbar" style="width:100%;background:#4f6bff;">{{ analytics.funnel.contacted }}</div>
+              <div class="ftext"><b>Contacted</b><span>100%</span></div>
+            </div>
+            <div class="fstage">
+              <div class="fbar" style="width:{{ [ (100*analytics.funnel.opened/c)|round(0,'floor'), 14 ]|max }}%;background:#3b82f6;">{{ analytics.funnel.opened }}</div>
+              <div class="ftext"><b>Seen</b><span>{{ (100*analytics.funnel.opened/c)|round(0,'floor')|int }}%</span></div>
+            </div>
+            <div class="fstage">
+              <div class="fbar" style="width:{{ [ (100*analytics.funnel.replied/c)|round(0,'floor'), 14 ]|max }}%;background:#22c55e;">{{ analytics.funnel.replied }}</div>
+              <div class="ftext"><b>Replied</b><span>{{ (100*analytics.funnel.replied/c)|round(0,'floor')|int }}%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONSISTENCY TRACKER -->
+      <div style="margin-bottom: 24px; padding: 20px; background-color: #ef4444; border-radius: 12px; color: white; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);">
+        <h2 style="font-size: 1.1rem; font-weight: 700; letter-spacing: 0.1em; margin: 0 0 16px 0; color: #fee2e2; text-transform: uppercase;">Consistency Tracker</h2>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; text-align: center;">
+          <div style="background-color: #b91c1c; padding: 16px; border-radius: 8px;">
+            <div style="font-size: 2rem; font-weight: 900;">{{ yt_count }} / 1</div>
+            <div style="font-size: 0.75rem; font-weight: 600; opacity: 0.9; text-transform: uppercase; margin-top: 4px;">YouTube Videos</div>
+          </div>
+          <div style="background-color: #b91c1c; padding: 16px; border-radius: 8px;">
+            <div style="font-size: 2rem; font-weight: 900;">{{ ig_count }} / 3</div>
+            <div style="font-size: 0.75rem; font-weight: 600; opacity: 0.9; text-transform: uppercase; margin-top: 4px;">Reels / Shorts</div>
+          </div>
+        </div>
+        <p style="margin: 16px 0 0 0; text-align: center; font-size: 0.875rem; font-style: italic; opacity: 0.9; font-weight: 500;">
+          "Zero emails today because you were lazy? Unacceptable. Hit your daily numbers."
+        </p>
+      </div>
+
+      <!-- due today + recent activity -->
+      <div class="grid3" style="margin-bottom:18px;">
+        <div class="card" id="due-card">
+          <div class="card-h">
+            <div style="display:flex;align-items:center;gap:10px;"><div class="card-t">Due today</div><span class="badge b-awaiting_reply">{{ due|length }}</span></div>
+            <div style="display:flex;gap:8px;">
+              <button id="due-defer-btn" class="btn btn-ghost" disabled onclick="bulkDeferDue()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9"/><path d="M3 4v5h5"/><path d="M12 7v5l3 2"/></svg>
+                <span id="due-defer-label">Defer to tomorrow</span>
+              </button>
+              <button id="due-send-btn" class="btn btn-green" disabled onclick="bulkSendDue()">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6 9 17l-5-5"/></svg>
+                <span id="due-send-label">Mark sent</span>
+              </button>
+            </div>
+          </div>
+          {% if due %}
+          <div style="overflow-x:auto;"><table>
+            <thead><tr>
+              <th style="width:38px;"><input type="checkbox" class="ck" id="due-all" onclick="toggleAll('due',this.checked)"></th>
+              <th>Lead</th><th>Priority</th><th>Step</th><th style="text-align:right;">Actions</th>
+            </tr></thead>
+            <tbody>
+            {% for d in due %}
+              <tr class="due-row">
+                <td><input type="checkbox" class="ck due-check" data-email="{{ d.email }}" data-day="{{ d.day }}" data-lead="{{ d.lead_id }}" onclick="rowToggle('due',this)"></td>
+                <td><div style="font-weight:600;">{{ d.name }}</div><div style="font-size:11.5px;color:var(--muted);">{{ d.email }}</div></td>
+                <td><span class="pri pri-{{ d.priority }}"><span class="dot"></span>{{ d.priority }}</span></td>
+                <td>{% if d.type=='day_0_backlog' %}<span class="badge b-new">Day 0 · initial</span>{% else %}<span class="badge b-awaiting_reply">Day {{ d.day }} · follow-up</span>{% endif %}</td>
+                <td style="text-align:right;"><div style="display:inline-flex;gap:6px;">
+                  <button class="btn btn-ghost" title="Defer to tomorrow" onclick="deferOne({{ d.lead_id }},{{ d.day }})">Defer</button>
+                  <button class="btn btn-green" onclick="markAction('{{ d.email }}','sent',{{ d.day }})">Mark sent</button>
+                </div></td>
+              </tr>
+            {% endfor %}
+            </tbody>
+          </table></div>
+          {% else %}<div style="padding:40px;text-align:center;color:var(--faint);font-size:13px;">Nothing due today. ✨</div>{% endif %}
+        </div>
+
+        <div class="card">
+          <div class="card-h"><div class="card-t">Recent activity</div></div>
+          <div style="padding:4px 18px 12px;">
+            {% if analytics.recent %}
+              {% for r in analytics.recent %}
+              <div class="act">
+                {% if r.kind=='replied' %}
+                  <div class="ai" style="background:#f3ecff;color:#7c3aed;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17l-5-5 5-5"/><path d="M4 12h11a5 5 0 0 1 5 5v2"/></svg></div>
+                  <div class="at"><b>{{ r.name }}</b> replied</div>
+                {% elif r.kind=='opened' %}
+                  <div class="ai" style="background:#e7f0ff;color:#2563eb;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></div>
+                  <div class="at"><b>{{ r.name }}</b> opened Day {{ r.day }}</div>
+                {% else %}
+                  <div class="ai" style="background:#e8f8ee;color:#16a34a;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg></div>
+                  <div class="at">Day {{ r.day }} {% if r.day==0 %}initial{% else %}follow-up{% endif %} sent to <b>{{ r.name }}</b></div>
+                {% endif %}
+                <div class="aw" data-iso="{{ r.when }}">{{ r.when[:10] }}{% if 'T' in r.when %} · <span class="tz-time" data-iso="{{ r.when }}">{{ r.when[11:16] }}</span>{% endif %}</div>
+              </div>
+              {% endfor %}
+            {% else %}<div style="padding:30px;text-align:center;color:var(--faint);font-size:13px;">No activity yet.</div>{% endif %}
+          </div>
+        </div>
+      </div>
+
+      <!-- leads -->
+      <div class="card" id="leads-card">
+        <div class="card-h">
+          <div style="display:flex;align-items:center;gap:10px;"><div class="card-t">Leads</div><span id="leads-count" class="badge b-new">{{ all_leads|length }}</span><span id="view-label" style="font-size:12px;color:var(--faint);"></span></div>
+          <span style="font-size:11.5px;color:var(--faint);">Tick rows for bulk actions</span>
+        </div>
+        <div class="filterbar">
+          <div class="search" style="max-width:260px;flex:0 0 auto;">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4-4"/></svg>
+            <input id="search2" type="text" placeholder="Search leads…" oninput="document.getElementById('search').value=this.value;applyFilters()">
+          </div>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#9aa5b8" stroke-width="2"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z"/></svg>
+          <span style="font-size:11.5px;font-weight:700;color:var(--faint);text-transform:uppercase;letter-spacing:.04em;">Filter</span>
+          <select id="f-status" class="fsel" onchange="onFilterChange()">
+            <option value="all">Status: All</option>
+            <option value="new">New</option>
+            <option value="awaiting_reply">Awaiting reply</option>
+            <option value="replied">Replied</option>
+            <option value="dead">Dead</option>
+          </select>
+          <select id="f-priority" class="fsel" onchange="onFilterChange()">
+            <option value="all">Priority: All</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Low">Low</option>
+          </select>
+          <select id="f-sent" class="fsel" onchange="onFilterChange()">
+            <option value="all">Sent: All</option>
+            <option value="1">Sent</option>
+            <option value="0">Not sent</option>
+          </select>
+          <select id="f-seen" class="fsel" onchange="onFilterChange()">
+            <option value="all">Seen: All</option>
+            <option value="1">Seen</option>
+            <option value="0">Not seen</option>
+          </select>
+          <button id="clear-filters" class="fclear hidden" onclick="resetFilters()">Clear filters</button>
+        </div>
+        <div style="overflow-x:auto;"><table>
+          <thead><tr>
+            <th style="width:38px;"><input type="checkbox" class="ck" id="lead-all" onclick="toggleAll('lead',this.checked)"></th>
+            <th>Lead</th><th>Status</th><th>Priority</th><th>Sequence</th><th>Last sent</th><th style="text-align:right;">Quick actions</th>
+          </tr></thead>
+          <tbody>
+          {% for l in all_leads %}
+            {% set days = [0,3,7,12,18,25] %}
+            {% set sent_map = {} %}{% for s in l.sends %}{% set _ = sent_map.update({s.day:s}) %}{% endfor %}
+            {% set latest = l.sends[-1] if l.sends else None %}
+            {% set is_seen = (l.sends|selectattr('opened_at')|list|length) > 0 %}
+            {% set parts = l.name.split() %}
+            {% set ini = (parts[0][:1] ~ (parts[1][:1] if parts|length>1 else ''))|upper %}
+            {% set hue = (l.id * 53) % 360 %}
+            <tr class="lead-row" data-status="{{ l.status }}" data-seen="{{ '1' if is_seen else '0' }}"
+                data-priority="{{ l.priority }}" data-sent="{{ '1' if l.sends else '0' }}"
+                data-day0="{{ l.day0_date }}"
+                data-search="{{ (l.name ~ ' ' ~ l.email ~ ' ' ~ l.all_emails)|lower }}"
+                data-lead='{{ {"email":l.email,"name":l.name,"all_emails":l.all_emails,"priority":l.priority,"status":l.status,"instagram":l.instagram or "","website":l.website or "","notes":l.notes,"sends":l.sends}|tojson|forceescape }}'>
+              <td><input type="checkbox" class="ck lead-check" data-email="{{ l.email }}" data-day="{{ latest.day if latest else 0 }}" onclick="rowToggle('lead',this)"></td>
+              <td><div style="display:flex;align-items:center;gap:11px;cursor:pointer;" onclick="openLead(this.closest('tr'))">
+                <div class="avatar" style="background:hsl({{ hue }},52%,55%);">{{ ini }}</div>
+                <div><div style="font-weight:600;">{{ l.name }}{% if not l.in_active_list %}<span style="font-size:10px;color:#aab3c2;font-weight:400;"> · removed</span>{% endif %}</div>
+                     <div style="font-size:11.5px;color:var(--muted);">{{ l.email }}</div></div>
+              </div></td>
+              <td><span class="badge b-{{ l.status }}">{{ l.status.replace('_',' ') }}</span></td>
+              <td><span class="pri pri-{{ l.priority }}"><span class="dot"></span>{{ l.priority }}</span></td>
+              <td><div class="seq">
+                {% for d in days %}{% set s = sent_map.get(d) %}
+                  {% if s and s.replied_at %}<span class="step s-rep" title="Day {{d}} · replied {{ s.replied_at }}">D{{d}}✓</span>
+                  {% elif s and s.opened_at %}<span class="step s-open" title="Day {{d}} · seen {{ s.opened_at }}">D{{d}}</span>
+                  {% elif s %}<span class="step s-sent" title="Day {{d}} · sent {{ s.sent_at }}">D{{d}}</span>
+                  {% else %}<span class="step s-pend" title="Day {{d}} · not sent">D{{d}}</span>{% endif %}{% endfor %}
+              </div></td>
+              <td style="color:var(--muted);font-size:12px;white-space:nowrap;">
+                {% if latest and latest.sent_at %}<div style="font-weight:500;color:#516074;">{{ latest.sent_at[:10] }}</div>{% if 'T' in latest.sent_at %}<div style="color:#9aa4b5;" class="tz-time" data-iso="{{ latest.sent_at }}">{{ latest.sent_at[11:16] }}</div>{% endif %}
+                {% else %}<span style="color:#cbd5e1;">—</span>{% endif %}
+              </td>
+              <td style="text-align:right;"><div style="display:inline-flex;gap:6px;">
+                {% if latest and latest.opened_at %}
+                  <button class="btn btn-seen" title="Seen — click to undo" onclick="markAction('{{ l.email }}','unopened',{{ latest.day }})">Seen ✓</button>
+                {% elif latest %}
+                  <button class="btn btn-ghost" onclick="markAction('{{ l.email }}','opened',{{ latest.day }})">Seen</button>
+                {% endif %}
+                <button class="btn btn-violet" onclick="markAction('{{ l.email }}','replied')">Replied</button>
+                <button class="btn btn-redx" onclick="markAction('{{ l.email }}','dead')">Dead</button>
+              </div></td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- lead detail drawer -->
+<div id="scrim" class="scrim" onclick="closeLead()"></div>
+<aside id="drawer" class="drawer">
+  <div class="drawer-h">
+    <div id="d-avatar" class="avatar" style="width:42px;height:42px;border-radius:12px;font-size:15px;">--</div>
+    <div style="flex:1;"><div id="d-name" style="font-weight:700;font-size:16px;">Lead</div>
+      <div id="d-status" style="margin-top:3px;"></div></div>
+    <div class="iconcircle" onclick="closeLead()" title="Close"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+  </div>
+  <div class="drawer-b">
+    <div class="fld"><label>Name</label><input id="d-f-name" type="text"></div>
+    <div class="fld"><label>Primary email</label><input id="d-f-email" type="email" readonly style="background:#f8fafc;color:#64748b;"></div>
+    <div class="fld"><label>Other emails (comma-separated)</label><input id="d-f-allemails" type="text" placeholder="alt@email.com, work@email.com"></div>
+    <div style="display:flex;gap:10px;">
+      <div class="fld" style="flex:1;"><label>Priority</label><select id="d-f-priority"><option>High</option><option>Medium</option><option>Low</option></select></div>
+      <div class="fld" style="flex:1;"><label>Instagram</label><input id="d-f-instagram" type="text" placeholder="@handle"></div>
+    </div>
+    <div class="fld"><label>Website</label><input id="d-f-website" type="text" placeholder="https://"></div>
+    <div class="fld"><label>Notes</label><textarea id="d-f-notes" placeholder="Context, call notes, objections…"></textarea></div>
+    <div class="fld"><label>Sequence history</label><div id="d-seq" class="dseq"></div></div>
+    <div class="fld" style="background:#f8fafc;border:1px solid var(--line);border-radius:11px;padding:13px;">
+      <label>Log a manual send</label>
+      <div style="display:flex;gap:8px;align-items:flex-end;">
+        <div style="flex:0 0 88px;"><select id="d-log-day" style="width:100%;padding:8px;border:1px solid var(--line2);border-radius:8px;font-size:13px;"><option value="0">Day 0</option><option value="3">Day 3</option><option value="7">Day 7</option><option value="12">Day 12</option><option value="18">Day 18</option><option value="25">Day 25</option></select></div>
+        <div style="flex:1;"><input id="d-log-date" type="date" style="width:100%;padding:8px;border:1px solid var(--line2);border-radius:8px;font-size:13px;"></div>
+        <button class="btn btn-ghost" onclick="logSend()">Log</button>
+      </div>
+    </div>
+  </div>
+  <div class="drawer-f">
+    <button class="btn btn-ghost" onclick="closeLead()">Cancel</button>
+    <button class="btn btn-primary" onclick="saveLead()">Save changes</button>
+  </div>
+</aside>
+
+<!-- bulk bar -->
+<div id="bulkbar" class="bulkbar">
+  <span class="cnt"><span id="bulk-n">0</span> selected</span><span class="sep"></span>
+  <div class="bb green" onclick="bulkLead('opened')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> Mark seen</div>
+  <div class="bb blue" onclick="bulkLead('unopened')">Unsee</div>
+  <div class="bb violet" onclick="bulkLead('replied')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 17l-5-5 5-5"/><path d="M4 12h11a5 5 0 0 1 5 5v2"/></svg> Replied</div>
+  <div class="bb red" onclick="bulkLead('dead')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg> Dead</div>
+  <span class="sep"></span><div class="bb" onclick="clearSel('lead')">Clear</div>
+</div>
+
+<script id="analytics-data" type="application/json">{{ analytics|tojson }}</script>
+<script>
+const A = JSON.parse(document.getElementById('analytics-data').textContent);
+const VIEW_LABELS = {all:'',awaiting_reply:'· Awaiting reply',seen:'· Seen / opened',replied:'· Replied',dead:'· Dead / opt-out',sent:'· Emails sent',not_sent:'· Not emailed yet'};
+let currentView='all';
+
+const _h=new Date().getHours();
+document.getElementById('greet').textContent = _h<12?'Good morning':_h<18?'Good afternoon':'Good evening';
+
+async function post(u,b){const r=await fetch(u,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(b)});return r.json();}
+async function markAction(email,action,day){const j=await post('/api/mark',{email,action,day});if(j.ok)location.reload();else alert('Failed: '+(j.error||'error'));}
+async function bulkLead(action){const items=selected('lead').map(c=>({email:c.dataset.email,day:parseInt(c.dataset.day||0)}));if(!items.length)return;const j=await post('/api/bulk',{action,items});if(j.ok)location.reload();else alert('Failed: '+(j.error||'error'));}
+async function bulkSendDue(){const items=selected('due').map(c=>({email:c.dataset.email,day:parseInt(c.dataset.day||0)}));if(!items.length)return;const j=await post('/api/bulk',{action:'sent',items});if(j.ok)location.reload();else alert('Failed: '+(j.error||'error'));}
+async function deferOne(leadId,day){const j=await post('/api/defer',{items:[{lead_id:leadId,day:day}]});if(j.ok)location.reload();else alert('Failed');}
+async function bulkDeferDue(){const items=selected('due').map(c=>({lead_id:parseInt(c.dataset.lead),day:parseInt(c.dataset.day||0)}));if(!items.length)return;const j=await post('/api/defer',{items});if(j.ok)location.reload();else alert('Failed');}
+
+function selected(scope){return [...document.querySelectorAll('.'+scope+'-check')].filter(c=>c.checked && !c.closest('tr').classList.contains('hidden'));}
+function rowToggle(scope,cb){cb.closest('tr').classList.toggle('sel',cb.checked);refreshSel(scope);}
+function toggleAll(scope,on){document.querySelectorAll('.'+scope+'-check').forEach(c=>{if(c.closest('tr').classList.contains('hidden'))return;c.checked=on;c.closest('tr').classList.toggle('sel',on);});refreshSel(scope);}
+function clearSel(scope){document.querySelectorAll('.'+scope+'-check').forEach(c=>{c.checked=false;c.closest('tr').classList.remove('sel');});const a=document.getElementById(scope+'-all');if(a)a.checked=false;refreshSel(scope);}
+function refreshSel(scope){const n=selected(scope).length;
+  if(scope==='lead'){document.getElementById('bulk-n').textContent=n;document.getElementById('bulkbar').classList.toggle('show',n>0);}
+  else{const b=document.getElementById('due-send-btn');b.disabled=n===0;document.getElementById('due-send-label').textContent=n>0?`Mark ${n} sent`:'Mark sent';
+    const d=document.getElementById('due-defer-btn');d.disabled=n===0;document.getElementById('due-defer-label').textContent=n>0?`Defer ${n} to tomorrow`:'Defer to tomorrow';}}
+
+// Smart views are shortcuts that drive the dropdown filters (single source of truth)
+function setView(view,el){
+  currentView=view;
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+  if(el)el.classList.add('active');
+  document.getElementById('view-label').textContent=VIEW_LABELS[view]||'';
+  // reset then apply the view's preset
+  const fs=document.getElementById('f-status'), fsent=document.getElementById('f-sent'), fseen=document.getElementById('f-seen');
+  fs.value='all'; fsent.value='all'; fseen.value='all';
+  if(view==='awaiting_reply'||view==='replied'||view==='dead') fs.value=view;
+  else if(view==='seen') fseen.value='1';
+  else if(view==='sent') fsent.value='1';
+  else if(view==='not_sent') fsent.value='0';
+  dateFilter='all'; const db=document.getElementById('date-batch'); if(db)db.value='all';
+  clearSel('lead'); onFilterChange(); scrollToLeads();
+}
+let dateFilter='all';
+function onDateBatch(){
+  dateFilter=document.getElementById('date-batch').value;
+  applyFilters(); scrollToLeads();
+}
+function onFilterChange(){
+  // visual "set" state + clear button visibility, then filter
+  let any=false;
+  ['f-status','f-priority','f-sent','f-seen'].forEach(id=>{
+    const el=document.getElementById(id); const on=el.value!=='all';
+    el.classList.toggle('set',on); if(on)any=true;
+  });
+  document.getElementById('clear-filters').classList.toggle('hidden',!any);
+  applyFilters();
+}
+function resetFilters(){
+  ['f-status','f-priority','f-sent','f-seen'].forEach(id=>document.getElementById(id).value='all');
+  document.getElementById('search').value='';
+  currentView='all';
+  document.querySelectorAll('.nav').forEach(n=>n.classList.remove('active'));
+  const dash=document.querySelector('.nav[data-view="all"]'); if(dash)dash.classList.add('active');
+  document.getElementById('view-label').textContent='';
+  onFilterChange();
+}
+function applyFilters(){
+  const q=(document.getElementById('search').value||'').toLowerCase().trim();
+  const fStatus=document.getElementById('f-status').value;
+  const fPri=document.getElementById('f-priority').value;
+  const fSent=document.getElementById('f-sent').value;
+  const fSeen=document.getElementById('f-seen').value;
+  let shown=0;
+  document.querySelectorAll('.lead-row').forEach(r=>{
+    let ok=true;
+    if(fStatus!=='all'  && r.dataset.status!==fStatus) ok=false;
+    if(ok && fPri!=='all'  && r.dataset.priority!==fPri) ok=false;
+    if(ok && fSent!=='all' && r.dataset.sent!==fSent) ok=false;
+    if(ok && fSeen!=='all' && r.dataset.seen!==fSeen) ok=false;
+    if(ok && dateFilter!=='all' && r.dataset.day0!==dateFilter) ok=false;
+    if(ok && q && !r.dataset.search.includes(q)) ok=false;
+    r.classList.toggle('hidden',!ok); if(ok)shown++;
+  });
+  document.getElementById('leads-count').textContent=shown;
+}
+function scrollToDue(){document.getElementById('due-card').scrollIntoView({behavior:'smooth'});}
+function scrollToLeads(){document.getElementById('leads-card').scrollIntoView({behavior:'smooth'});}
+
+// ---- activity chart: 3 clearly-distinct series ----
+const tl=A.timeline||[];
+new Chart(document.getElementById('activityChart'),{
+  type:'bar',
+  data:{labels:tl.map(t=>t.date.slice(5)),
+    datasets:[
+      {label:'Initial sent (Day 0)',data:tl.map(t=>t.day0),backgroundColor:'#4f6bff',borderRadius:5,barPercentage:.7,categoryPercentage:.6,stack:'s'},
+      {label:'Follow-ups sent',data:tl.map(t=>t.followup),backgroundColor:'#a5b4fc',borderRadius:5,barPercentage:.7,categoryPercentage:.6,stack:'s'},
+      {label:'Opened / seen',data:tl.map(t=>t.opened),type:'line',borderColor:'#16a34a',backgroundColor:'#16a34a',borderWidth:2.5,tension:.4,pointRadius:4,pointBackgroundColor:'#fff',pointBorderColor:'#16a34a',pointBorderWidth:2,fill:false}
+    ]},
+  options:{responsive:true,maintainAspectRatio:false,
+    plugins:{legend:{display:true,position:'top',align:'end',labels:{boxWidth:10,boxHeight:10,usePointStyle:true,font:{size:11},padding:14}}},
+    scales:{x:{stacked:true,grid:{display:false}},y:{stacked:true,beginAtZero:true,ticks:{precision:0},grid:{color:'#f1f3f7'}}}}
+});
+
+// ---- lead detail drawer ----
+let _curLead=null;
+function openLead(tr){
+  const d=JSON.parse(tr.dataset.lead); _curLead=d;
+  document.getElementById('d-name').textContent=d.name;
+  document.getElementById('d-avatar').textContent=(d.name.split(' ').map(p=>p[0]).slice(0,2).join('')||'?').toUpperCase();
+  document.getElementById('d-status').innerHTML='<span class="badge b-'+d.status+'">'+d.status.replace('_',' ')+'</span>';
+  document.getElementById('d-f-name').value=d.name;
+  document.getElementById('d-f-email').value=d.email;
+  document.getElementById('d-f-allemails').value=d.all_emails||'';
+  document.getElementById('d-f-priority').value=d.priority||'Medium';
+  document.getElementById('d-f-instagram').value=d.instagram||'';
+  document.getElementById('d-f-website').value=d.website||'';
+  document.getElementById('d-f-notes').value=d.notes||'';
+  const seq=document.getElementById('d-seq');
+  if(d.sends&&d.sends.length){
+    seq.innerHTML=d.sends.map(s=>{
+      let tag=s.replied_at?'<span class="badge b-replied">replied</span>':s.opened_at?'<span class="badge b-awaiting_reply">seen</span>':'<span class="badge b-new">sent</span>';
+      return '<div class="row"><b>Day '+s.day+'</b> '+tag+'<span style="margin-left:auto;color:#94a0b2;">'+(s.sent_at||'').slice(0,10)+'</span></div>';
+    }).join('');
+  } else seq.innerHTML='<div style="color:#94a0b2;font-size:12.5px;">No sends logged yet.</div>';
+  document.getElementById('d-log-date').value=new Date().toISOString().slice(0,10);
+  document.getElementById('scrim').classList.add('show');
+  document.getElementById('drawer').classList.add('show');
+}
+function closeLead(){document.getElementById('scrim').classList.remove('show');document.getElementById('drawer').classList.remove('show');}
+async function saveLead(){
+  if(!_curLead)return;
+  const body={email:_curLead.email,
+    name:document.getElementById('d-f-name').value,
+    all_emails:document.getElementById('d-f-allemails').value,
+    priority:document.getElementById('d-f-priority').value,
+    instagram:document.getElementById('d-f-instagram').value,
+    website:document.getElementById('d-f-website').value,
+    notes:document.getElementById('d-f-notes').value};
+  const j=await post('/api/lead/update',body);
+  if(j.ok)location.reload();else alert('Save failed: '+(j.error||'error'));
+}
+async function logSend(){
+  if(!_curLead)return;
+  const day=parseInt(document.getElementById('d-log-day').value);
+  const date=document.getElementById('d-log-date').value;
+  const j=await post('/api/lead/log-send',{email:_curLead.email,day,date});
+  if(j.ok)location.reload();else alert('Failed');
+}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeLead();});
+
+// ---- timezone toggle (IST default, EST alternate) ----
+let tz=localStorage.getItem('cc_tz')||'IST';
+function renderTimes(){
+  document.getElementById('tz-label').textContent=tz;
+  document.querySelectorAll('.tz-time').forEach(el=>{
+    const iso=el.dataset.iso; if(!iso||!iso.includes('T'))return;
+    try{
+      const dt=new Date(iso);
+      const z=tz==='IST'?'Asia/Kolkata':'America/New_York';
+      el.textContent=dt.toLocaleTimeString('en-US',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:z});
+    }catch(e){}
+  });
+}
+function toggleTZ(){tz=tz==='IST'?'EST':'IST';localStorage.setItem('cc_tz',tz);renderTimes();}
+renderTimes();
+</script>
+</body>
+</html>

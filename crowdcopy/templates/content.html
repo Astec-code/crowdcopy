@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Content Analytics · CrowdCopy</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f5f6fa;--panel:#fff;--line:#edf0f5;--line2:#e6e9f0;--ink:#1a2233;--muted:#7a869a;--faint:#9aa5b8;
+        --brand:#4f6bff;--brand-soft:#eef1ff;--yt:#ff3b30;--ig:#d6336c;--green:#16a34a;}
+  *{font-family:'Inter',ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;box-sizing:border-box;}
+  body{margin:0;background:var(--bg);color:var(--ink);}
+  ::-webkit-scrollbar{width:10px;height:10px;}::-webkit-scrollbar-thumb{background:#d4d9e3;border-radius:6px;border:2px solid var(--bg);}
+  .app{display:flex;min-height:100vh;}
+  .side{width:236px;flex-shrink:0;background:var(--panel);border-right:1px solid var(--line2);position:sticky;top:0;height:100vh;display:flex;flex-direction:column;padding:0 14px;}
+  .brand{display:flex;align-items:center;gap:11px;padding:20px 8px 18px;}
+  .logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#5b7bff,#8b5cf6);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:18px;box-shadow:0 8px 18px -6px rgba(91,123,255,.7);}
+  .sect{font-size:10.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);padding:16px 12px 7px;font-weight:700;}
+  .nav{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:11px;color:#5b6577;font-size:13.5px;font-weight:500;cursor:pointer;transition:.13s;margin-bottom:2px;text-decoration:none;}
+  .nav:hover{background:#f5f7fb;color:var(--ink);}
+  .nav.active{background:var(--brand-soft);color:var(--brand);font-weight:600;}
+  .nav-ico{width:18px;height:18px;flex-shrink:0;color:#9aa5b8;}.nav.active .nav-ico{color:var(--brand);}
+  .nav .cnt{margin-left:auto;font-size:11px;font-weight:700;background:#eef1f6;color:#8a93a5;padding:1px 8px;border-radius:9999px;}
+  .main{flex:1;min-width:0;display:flex;flex-direction:column;}
+  .topbar{padding:22px 30px 6px;display:flex;align-items:flex-start;gap:16px;}
+  .hello{font-size:23px;font-weight:800;letter-spacing:-.01em;}
+  .hello-sub{font-size:13px;color:var(--muted);margin-top:3px;}
+  .content{padding:18px 30px 90px;}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 3px rgba(16,23,39,.03);}
+  .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:18px;}
+  .kpi{padding:18px;border-radius:18px;background:#fff;border:1px solid var(--line);}
+  .kpi .tile{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;margin-bottom:13px;}
+  .kpi .lab{font-size:12.5px;color:var(--muted);font-weight:500;}.kpi .num{font-size:27px;font-weight:800;line-height:1.15;}
+  .kpi .sub{font-size:11.5px;color:#94a0b2;margin-top:5px;}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+  @media(max-width:1200px){.grid{grid-template-columns:repeat(2,1fr);}.kpis{grid-template-columns:repeat(2,1fr);}}
+  .ctile{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#fff;cursor:pointer;transition:.15s;}
+  .ctile:hover{transform:translateY(-3px);box-shadow:0 14px 30px -16px rgba(16,23,39,.3);}
+  .thumb{aspect-ratio:16/9;background:#eef1f6 center/cover;position:relative;}
+  .pbadge{position:absolute;top:9px;left:9px;font-size:10.5px;font-weight:700;padding:3px 8px;border-radius:7px;color:#fff;}
+  .pb-youtube{background:var(--yt);}.pb-instagram{background:var(--ig);}
+  .cbody{padding:13px 14px;}.ctitle{font-weight:600;font-size:13.5px;line-height:1.3;margin-bottom:9px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+  .mrow{display:flex;gap:14px;font-size:12px;color:var(--muted);}
+  .mrow b{color:var(--ink);font-weight:700;}
+  .ibadge{font-size:10.5px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:2px 8px;border-radius:7px;}
+  .empty{text-align:center;padding:56px 30px;}
+  .empty .big{width:74px;height:74px;border-radius:20px;background:var(--brand-soft);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;}
+  .step{display:flex;gap:13px;text-align:left;max-width:520px;margin:0 auto;padding:13px 0;border-bottom:1px solid var(--line);}
+  .step .n{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .step .t{font-size:13px;color:#475569;}.step .t b{color:var(--ink);}
+  .scrim{position:fixed;inset:0;background:rgba(15,23,42,.4);opacity:0;pointer-events:none;transition:.2s;z-index:60;}.scrim.show{opacity:1;pointer-events:auto;}
+  .drawer{position:fixed;top:0;right:0;height:100vh;width:560px;max-width:94vw;background:#fff;z-index:61;box-shadow:-20px 0 50px -20px rgba(2,8,23,.4);transform:translateX(105%);transition:transform .26s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;}.drawer.show{transform:translateX(0);}
+  .drawer-h{padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;}
+  .drawer-b{padding:20px 22px;overflow-y:auto;flex:1;}
+  .iconcircle{width:36px;height:36px;border-radius:11px;background:#fff;border:1px solid var(--line2);display:flex;align-items:center;justify-content:center;color:#6b7588;cursor:pointer;}.iconcircle:hover{background:#f5f7fb;}
+  .ins{border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:10px;padding:12px 14px;margin-bottom:10px;}
+  .ins .h{font-weight:700;font-size:13px;}.ins .b{font-size:12.5px;color:#516074;margin-top:4px;line-height:1.5;white-space:pre-wrap;}
+  .ins .ts{font-size:10.5px;font-weight:700;color:var(--brand);background:var(--brand-soft);padding:2px 7px;border-radius:6px;}
+  .chip{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:600;padding:8px 14px;border-radius:9999px;
+        border:1px solid var(--line2);background:#fff;color:#5b6577;cursor:pointer;transition:.13s;font-family:inherit;}
+  .chip:hover{border-color:#c4ccda;}
+  .chip.active{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .chip .cn{font-size:10.5px;font-weight:700;background:#eef1f6;color:#8a93a5;padding:1px 7px;border-radius:9999px;}
+  .chip.active .cn{background:rgba(255,255,255,.25);color:#fff;}
+  .tabs-nav {display:flex;gap:4px;background:#f1f3f7;padding:4px;border-radius:10px;margin-bottom:20px;}
+  .tab-btn {flex:1;background:transparent;border:none;color:#6b7588;font-size:12px;font-weight:600;padding:8px 0;border-radius:8px;cursor:pointer;transition:.2s;}
+  .tab-btn:hover {color:var(--ink);}
+  .tab-btn.active {background:#fff;color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.06);}
+  .tab-content {display:none;}
+  .tab-content.active {display:block;animation:fadeIn 0.2s ease;}
+  @keyframes fadeIn { from {opacity:0;transform:translateY(4px);} to {opacity:1;transform:translateY(0);} }
+  .metric-group {margin-bottom:24px;}
+  .metric-group .g-title {font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);font-weight:700;margin-bottom:12px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><div class="logo">C</div><div><div style="font-weight:800;font-size:15.5px;">CrowdCopy</div><div style="font-size:11px;color:var(--faint);margin-top:2px;">Content studio</div></div></div>
+    <div class="sect">Workspace</div>
+    <a class="nav" href="/"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg> Dashboard</a>
+    <a class="nav active" href="/content"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg> Content analytics</a>
+    <div class="sect">Channels</div>
+    <div class="nav active" onclick="filterChannel('all','all',this)" id="nav-all"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 7h18M3 12h18M3 17h18"/></svg> All content <span class="cnt">{{ overview.total_count }}</span></div>
+    <div class="nav" onclick="filterChannel('youtube','long',this)"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 8.5a4 4 0 0 0-2.8-2.8C17.3 5.2 12 5.2 12 5.2s-5.3 0-7.2.5A4 4 0 0 0 2 8.5 41 41 0 0 0 1.7 12 41 41 0 0 0 2 15.5a4 4 0 0 0 2.8 2.8c1.9.5 7.2.5 7.2.5s5.3 0 7.2-.5a4 4 0 0 0 2.8-2.8c.3-2.3.3-3.5.3-3.5s0-1.2-.3-3.5z"/><path d="m10 15 5-3-5-3z"/></svg> YT · Long-form <span class="cnt">{{ items|selectattr('platform','equalto','youtube')|selectattr('format','equalto','long')|list|length }}</span></div>
+    <div class="nav" onclick="filterChannel('youtube','short',this)"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="7" y="2" width="10" height="20" rx="3"/><path d="m10 9 5 3-5 3z"/></svg> YT · Shorts <span class="cnt">{{ items|selectattr('platform','equalto','youtube')|selectattr('format','equalto','short')|list|length }}</span></div>
+    <div class="nav" onclick="filterChannel('instagram','all',this)"><svg class="nav-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg> IG · Reels <span class="cnt">{{ overview.instagram_count }}</span></div>
+  </aside>
+
+  <div class="main">
+    <div class="topbar">
+      <div><div class="hello">Content analytics</div><div class="hello-sub">Per-reel & per-video performance, retention, and Claude's read on what worked.</div></div>
+      <div style="margin-left:auto;"><a class="iconcircle" href="/content" title="Refresh"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg></a></div>
+    </div>
+
+    <div class="content">
+      {% if not overview.connected %}
+      <!-- EMPTY STATE: nothing synced yet -->
+      <div class="card empty">
+        <div class="big"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#4f6bff" stroke-width="1.8"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></div>
+        <div style="font-size:18px;font-weight:800;">No content connected yet</div>
+        <div style="font-size:13px;color:var(--muted);margin-top:6px;max-width:440px;margin-inline:auto;">The dashboard is ready. Once your accounts are linked, your videos and reels — views, retention curves, and Claude's analysis — show up here automatically.</div>
+        <div style="margin-top:24px;">
+          <div class="step"><div class="n">1</div><div class="t"><b>YouTube:</b> enable the Data + Analytics APIs on your GCP project and authorize once. Retention curves come through automatically.</div></div>
+          <div class="step"><div class="n">2</div><div class="t"><b>Instagram:</b> link your Professional account to a Facebook Page, then connect the Meta app for reach, plays & watch-time.</div></div>
+          <div class="step"><div class="n">3</div><div class="t"><b>Ask Claude</b> "why did retention fall on this reel?" — it reads the curve against your transcript and writes the answer right here.</div></div>
+        </div>
+      </div>
+      {% else %}
+
+      <!-- KPI strip -->
+      <div class="kpis">
+        <div class="kpi"><div class="tile" style="background:#eef1ff;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4f6bff" stroke-width="2"><path d="m22 8-6 4 6 4V8z"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></div><div class="lab">Pieces tracked</div><div class="num" id="kpi-tracked-num">0</div><div class="sub" id="kpi-tracked-sub">0 YT · 0 IG</div></div>
+        <div class="kpi"><div class="tile" style="background:#e7f0ff;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></div><div class="lab">Total views</div><div class="num" id="kpi-views-num">0</div><div class="sub">latest snapshot</div></div>
+        <div class="kpi"><div class="tile" style="background:#e8f8ee;"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#16a34a" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/></svg></div><div class="lab">Top performer</div><div class="num" style="font-size:16px;line-height:1.3;margin-top:6px;" id="kpi-top-title">—</div><div class="sub" id="kpi-top-views">0 views</div></div>
+      </div>
+
+      <!-- format filter chips -->
+      <div id="format-filters" style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+        <button class="chip active" data-f="all" onclick="filterFormat('all',this)">All</button>
+        <button class="chip" data-f="long" onclick="filterFormat('long',this)">Long-form <span class="cn">{{ items|selectattr('format','equalto','long')|list|length }}</span></button>
+        <button class="chip" data-f="short" onclick="filterFormat('short',this)">Shorts <span class="cn">{{ items|selectattr('format','equalto','short')|list|length }}</span></button>
+        <button class="chip" data-f="unlisted" onclick="filterFormat('unlisted',this)">Unlisted/Private <span class="cn">{{ items|rejectattr('privacy','equalto','public')|list|length }}</span></button>
+      </div>
+
+      <!-- content grid -->
+      <div class="grid" id="grid">
+        {% for it in items %}
+        <div class="ctile content-card" data-platform="{{ it.platform }}" data-format="{{ it.format }}" data-privacy="{{ it.privacy }}" data-id="{{ it.id }}" onclick="openContent({{ it.id }})">
+          <div class="thumb" style="{% if it.thumbnail %}background-image:url('{{ it.thumbnail }}');{% endif %}">
+            <span class="pbadge pb-{{ it.platform }}">{{ 'Short' if it.format=='short' else ('YouTube' if it.platform=='youtube' else 'Reel') }}</span>
+            {% if it.privacy and it.privacy != 'public' %}<span class="pbadge" style="left:auto;right:9px;background:#475569;">{{ it.privacy }}</span>{% endif %}
+          </div>
+          <div class="cbody">
+            <div class="ctitle">{{ it.title }}</div>
+            <div class="mrow">
+              <span><b>{{ "{:,}".format(it.views) if it.views is not none else '–' }}</b> views</span>
+              {% if it.avg_pct_viewed is not none %}<span><b>{{ it.avg_pct_viewed|round|int }}%</b> kept</span>{% endif %}
+              {% if it.n_insights %}<span style="margin-left:auto;" class="ibadge">{{ it.n_insights }} insight{{ 's' if it.n_insights>1 }}</span>{% endif %}
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- detail drawer -->
+<div id="scrim" class="scrim" onclick="closeContent()"></div>
+<aside id="drawer" class="drawer">
+  <div class="drawer-h">
+    <div id="d-badge" class="pbadge pb-youtube" style="position:static;">YT</div>
+    <div style="flex:1;min-width:0;"><div id="d-title" style="font-weight:700;font-size:15px;line-height:1.3;">Title</div>
+      <a id="d-link" href="#" target="_blank" style="font-size:11.5px;color:var(--brand);text-decoration:none;">Open original ↗</a></div>
+    <div class="iconcircle" onclick="closeContent()"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6 6 18M6 6l12 12"/></svg></div>
+  </div>
+  <div class="drawer-b" style="padding:20px 18px;">
+    <div class="tabs-nav" id="d-tabs-nav">
+      <button class="tab-btn active" data-tab="0" onclick="switchTab(0)">Overview</button>
+      <button class="tab-btn" data-tab="1" onclick="switchTab(1)">Audience</button>
+      <button class="tab-btn" data-tab="2" onclick="switchTab(2)">Interactions</button>
+      <button class="tab-btn" data-tab="3" onclick="switchTab(3)">Retention</button>
+    </div>
+    
+    <!-- TAB 0: OVERVIEW -->
+    <div class="tab-content active" id="tab-0">
+      <div id="d-tiles-0" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px;"></div>
+      <div class="metric-group">
+        <div class="g-title">Views since published</div>
+        <div id="d-views-wrap" style="height:170px;margin-bottom:6px;"><canvas id="viewsChart"></canvas></div>
+        <div id="d-views-empty" style="font-size:12.5px;color:var(--faint);padding:6px 0 14px;text-align:center;">No daily history yet — run <code>sync-youtube</code> to pull it.</div>
+      </div>
+    </div>
+    
+    <!-- TAB 1: AUDIENCE -->
+    <div class="tab-content" id="tab-1">
+      <div id="d-tiles-1" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px;"></div>
+      <div class="metric-group">
+        <div class="g-title">Demographics</div>
+        <div id="d-demographics" style="display:flex;flex-direction:column;gap:16px;"></div>
+      </div>
+    </div>
+    
+    <!-- TAB 2: INTERACTIONS -->
+    <div class="tab-content" id="tab-2">
+      <div id="d-tiles-2" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px;"></div>
+    </div>
+    
+    <!-- TAB 3: RETENTION -->
+    <div class="tab-content" id="tab-3">
+      <div id="d-tiles-3" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;"></div>
+      <div class="metric-group">
+        <div class="g-title">Audience Retention</div>
+        <div id="d-ret-wrap" style="height:200px;margin-bottom:12px;"><canvas id="retChart"></canvas></div>
+        <div id="d-ret-empty" style="font-size:12.5px;color:var(--faint);padding:10px 0 18px;text-align:center;">No retention curve extracted for this reel.</div>
+      </div>
+      <div class="metric-group">
+        <div class="g-title">Claude's insights</div>
+        <div id="d-insights"></div>
+        <div id="d-ins-empty" style="font-size:12.5px;color:var(--faint);padding:6px 0;text-align:center;">No analysis yet.</div>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<script id="items-data" type="application/json">{{ items|tojson }}</script>
+<script>
+const ITEMS = JSON.parse(document.getElementById('items-data').textContent);
+const BY_ID = {}; ITEMS.forEach(i=>BY_ID[i.id]=i);
+let retChart=null, viewsChart=null;
+
+let curPlatform='all', curFormat='all';
+function applyGrid(){
+  let trackedCount = 0;
+  let ytCount = 0;
+  let igCount = 0;
+  let totalViews = 0;
+  let bestItem = null;
+
+  document.querySelectorAll('.content-card').forEach(c=>{
+    let ok = (curPlatform==='all'||c.dataset.platform===curPlatform);
+    if(ok){
+      if(curFormat==='unlisted') ok = c.dataset.privacy!=='public';
+      else if(curFormat!=='all') ok = c.dataset.format===curFormat;
+    }
+    c.style.display = ok?'':'none';
+    
+    if (ok) {
+      const it = BY_ID[c.dataset.id];
+      trackedCount++;
+      if (it.platform === 'youtube') ytCount++;
+      if (it.platform === 'instagram') igCount++;
+      const v = it.views || 0;
+      totalViews += v;
+      if (!bestItem || v > (bestItem.views || 0)) {
+        bestItem = it;
+      }
+    }
+  });
+
+  const kTrackedNum = document.getElementById('kpi-tracked-num');
+  if (kTrackedNum) {
+    kTrackedNum.textContent = trackedCount;
+    if (curPlatform === 'youtube') {
+      document.getElementById('kpi-tracked-sub').textContent = ytCount + ' YT videos';
+    } else if (curPlatform === 'instagram') {
+      document.getElementById('kpi-tracked-sub').textContent = igCount + ' IG Reels';
+    } else {
+      document.getElementById('kpi-tracked-sub').textContent = ytCount + ' YT · ' + igCount + ' IG';
+    }
+    document.getElementById('kpi-views-num').textContent = totalViews.toLocaleString();
+    
+    if (bestItem) {
+      document.getElementById('kpi-top-title').textContent = (bestItem.title && bestItem.title.length > 42) ? bestItem.title.substring(0,42) + '...' : (bestItem.title || '—');
+      document.getElementById('kpi-top-views').textContent = (bestItem.views || 0).toLocaleString() + ' views';
+    } else {
+      document.getElementById('kpi-top-title').textContent = '—';
+      document.getElementById('kpi-top-views').textContent = '0 views';
+    }
+  }
+}
+applyGrid(); // Call once on load
+
+function filterChannel(p, f, el){
+  curPlatform=p; curFormat=f;
+  document.querySelectorAll('.side .nav').forEach(n=>{ if(n.getAttribute('href')) return; n.classList.remove('active');});
+  if(el) el.classList.add('active');
+  // reset format chips to "All" so sidebar + chips never fight
+  document.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active', c.dataset.f===(f==='all'?'all':f)));
+  
+  // hide youtube format filters when viewing instagram
+  const filters = document.getElementById('format-filters');
+  if(filters) filters.style.display = p === 'instagram' ? 'none' : 'flex';
+  
+  applyGrid();
+}
+function filterFormat(f, el){
+  curFormat=f;
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  if(el) el.classList.add('active');
+  applyGrid();
+}
+
+function openContent(id){
+  const it=BY_ID[id]; if(!it) return;
+  document.getElementById('d-title').textContent=it.title;
+  const badge=document.getElementById('d-badge');
+  badge.className='pbadge pb-'+it.platform; badge.style.position='static';
+  badge.textContent = it.format==='short' ? 'Short' : (it.platform==='youtube'?'YouTube':'Reel');
+  const link=document.getElementById('d-link'); link.href=it.url||'#';
+  link.style.display = it.url ? '' : 'none';
+
+  // metric tiles (Studio-style)
+  const fmtDur = s => s==null?null:(Math.floor(s/60)+':'+String(Math.round(s%60)).padStart(2,'0'));
+  
+  let t0 = [], t1 = [], t2 = [], t3 = [];
+  if (it.platform === 'instagram') {
+    t0 = [
+      ['Plays', it.views!=null?it.views.toLocaleString():'–'],
+      ['Initial Impressions', it.impressions!=null?it.impressions.toLocaleString():'–'],
+      ['Accounts Reached', it.reach!=null?it.reach.toLocaleString():'–']
+    ];
+    t1 = [];
+    if (it.demographics) {
+      if (it.demographics.followers_reached) t1.push(['Followers Reached', it.demographics.followers_reached.toLocaleString()]);
+      if (it.demographics.non_followers_reached) t1.push(['Non-followers Reached', it.demographics.non_followers_reached.toLocaleString()]);
+    }
+    t2 = [
+      ['Likes', it.likes!=null?it.likes.toLocaleString():'–'],
+      ['Comments', it.comments!=null?it.comments.toLocaleString():'–'],
+      ['Shares', it.shares!=null?it.shares.toLocaleString():'–'],
+      ['Saves', it.saves!=null?it.saves.toLocaleString():'–']
+    ];
+    t3 = [
+      ['Skip rate', it.skip_rate!=null?it.skip_rate+'%':'–'],
+      ['Avg view duration', fmtDur(it.avg_watch_sec)||'–'],
+      ['Watch time (hrs)', it.watch_min!=null?(it.watch_min/60).toFixed(1):'–']
+    ];
+    
+    // Render Demographic Charts
+    let dHTML = '';
+    if (it.demographics) {
+      if (it.demographics.top_age_ranges && Object.keys(it.demographics.top_age_ranges).length > 0) {
+        dHTML += `<div style="margin-bottom:12px;"><div style="font-size:12.5px;font-weight:600;margin-bottom:10px;color:var(--ink);">Top Age Ranges</div>`;
+        for (const [age, pct] of Object.entries(it.demographics.top_age_ranges)) {
+          let num = parseFloat(pct);
+          if (isNaN(num)) num = 0;
+          dHTML += `<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:12px;color:#516074;font-weight:500;">
+                      <div style="width:44px;">${age}</div>
+                      <div style="flex:1;background:#eef1f6;border-radius:6px;height:8px;overflow:hidden;"><div style="width:${num}%;background:var(--brand);height:100%;border-radius:6px;"></div></div>
+                      <div style="width:34px;text-align:right;">${pct}</div>
+                    </div>`;
+        }
+        dHTML += `</div>`;
+      }
+      if (it.demographics.top_genders && Object.keys(it.demographics.top_genders).length > 0) {
+        dHTML += `<div style="margin-bottom:12px;"><div style="font-size:12.5px;font-weight:600;margin-bottom:10px;color:var(--ink);">Gender</div>`;
+        for (const [gender, pct] of Object.entries(it.demographics.top_genders)) {
+          let num = parseFloat(pct);
+          if (isNaN(num)) num = 0;
+          dHTML += `<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:12px;color:#516074;font-weight:500;">
+                      <div style="width:44px;">${gender}</div>
+                      <div style="flex:1;background:#eef1f6;border-radius:6px;height:8px;overflow:hidden;"><div style="width:${num}%;background:var(--ig);height:100%;border-radius:6px;"></div></div>
+                      <div style="width:34px;text-align:right;">${pct}</div>
+                    </div>`;
+        }
+        dHTML += `</div>`;
+      }
+      if (it.demographics.top_locations && Object.keys(it.demographics.top_locations).length > 0) {
+        dHTML += `<div style="margin-bottom:12px;"><div style="font-size:12.5px;font-weight:600;margin-bottom:10px;color:var(--ink);">Top Cities / Countries</div>`;
+        for (const [loc, pct] of Object.entries(it.demographics.top_locations)) {
+          let num = parseFloat(pct);
+          if (isNaN(num)) num = 0;
+          dHTML += `<div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;font-size:12px;color:#516074;font-weight:500;">
+                      <div style="width:100px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${loc}</div>
+                      <div style="flex:1;background:#eef1f6;border-radius:6px;height:8px;overflow:hidden;"><div style="width:${num}%;background:#16a34a;height:100%;border-radius:6px;"></div></div>
+                      <div style="width:34px;text-align:right;">${pct}</div>
+                    </div>`;
+        }
+        dHTML += `</div>`;
+      }
+    }
+    if (!dHTML) dHTML = `<div style="font-size:12.5px;color:var(--faint);">No demographic data extracted for this reel.</div>`;
+    document.getElementById('d-demographics').innerHTML = dHTML;
+
+  } else {
+    t0 = [
+      ['Views', it.views!=null?it.views.toLocaleString():'–'],
+      ['Impressions CTR', it.ctr!=null?it.ctr+'%':'–']
+    ];
+    t1 = [['Impressions', it.impressions!=null?it.impressions.toLocaleString():'–']];
+    document.getElementById('d-demographics').innerHTML = `<div style="font-size:12.5px;color:var(--faint);">Demographics sync not configured for YouTube.</div>`;
+    t2 = [
+      ['Likes', it.likes!=null?it.likes.toLocaleString():'–'],
+      ['Comments', it.comments!=null?it.comments.toLocaleString():'–']
+    ];
+    t3 = [
+      ['Avg % viewed', it.avg_pct_viewed!=null?Math.round(it.avg_pct_viewed)+'%':'–'],
+      ['Avg view duration', fmtDur(it.avg_watch_sec)||'–'],
+      ['Watch time (hrs)', it.watch_min!=null?(it.watch_min/60).toFixed(1):'–']
+    ];
+  }
+  
+  const renderTiles = arr => arr.map(t=>
+    `<div style="border:1px solid var(--line);border-radius:14px;padding:12px 16px;background:#fff;box-shadow:0 2px 8px -4px rgba(0,0,0,0.03);">
+       <div style="font-size:11.5px;color:var(--faint);font-weight:600;margin-bottom:4px;">${t[0]}</div>
+       <div style="font-size:22px;font-weight:800;letter-spacing:-0.02em;color:var(--ink);">${t[1]}</div></div>`
+  ).join('');
+
+  document.getElementById('d-tiles-0').innerHTML = renderTiles(t0);
+  document.getElementById('d-tiles-1').innerHTML = renderTiles(t1);
+  document.getElementById('d-tiles-2').innerHTML = renderTiles(t2);
+  document.getElementById('d-tiles-3').innerHTML = renderTiles(t3);
+  
+  // reset to tab 0
+  switchTab(0);
+
+  // cumulative views chart (like Studio's "since published" line)
+  const daily=it.daily||[];
+  document.getElementById('d-views-empty').style.display = daily.length?'none':'';
+  document.getElementById('d-views-wrap').style.display = daily.length?'':'none';
+  if(viewsChart){viewsChart.destroy();viewsChart=null;}
+  if(daily.length){
+    let cum=0; const cumData=daily.map(d=>{cum+=d.views;return cum;});
+    viewsChart=new Chart(document.getElementById('viewsChart'),{
+      type:'line',
+      data:{labels:daily.map(d=>d.date.slice(5)),
+        datasets:[{data:cumData,borderColor:'#4f6bff',borderWidth:2,stepped:true,fill:true,pointRadius:0,
+          backgroundColor:c=>{const g=c.chart.ctx.createLinearGradient(0,0,0,170);g.addColorStop(0,'rgba(79,107,255,.18)');g.addColorStop(1,'rgba(79,107,255,0)');return g;}}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+        tooltip:{callbacks:{label:c=>c.parsed.y.toLocaleString()+' total views'}}},
+        scales:{x:{grid:{display:false},ticks:{maxTicksLimit:8,maxRotation:0}},
+                y:{beginAtZero:true,ticks:{precision:0},grid:{color:'#f1f3f7'}}}}
+    });
+  }
+
+  // retention chart
+  const ret=it.retention||[];
+  document.getElementById('d-ret-empty').style.display = ret.length? 'none':'';
+  document.getElementById('d-ret-wrap').style.display = ret.length? '':'none';
+  if(retChart){retChart.destroy();retChart=null;}
+  if(ret.length){
+    const crosshairPlugin = {
+      id: 'crosshair',
+      afterDraw: chart => {
+        if (chart.tooltip?._active?.length) {
+          const x = chart.tooltip._active[0].element.x;
+          const yAxis = chart.scales.y;
+          const ctx = chart.ctx;
+          ctx.save();
+          ctx.beginPath();
+          ctx.moveTo(x, yAxis.top);
+          ctx.lineTo(x, yAxis.bottom);
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = 'rgba(79, 107, 255, 0.5)';
+          ctx.setLineDash([4, 4]);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+    };
+    
+    // Calculate seconds for each point based on duration
+    const dur = it.duration_sec || (it.platform === 'instagram' ? 15 : 60); // fallback
+    const labels = ret.map(p => {
+      const sec = Math.round((p.elapsed_pct / 100) * dur);
+      return { pct: Math.round(p.elapsed_pct), sec: sec };
+    });
+
+    retChart=new Chart(document.getElementById('retChart'),{
+      type:'line',
+      plugins: [crosshairPlugin],
+      data:{
+        labels: labels.map(l => l.sec),
+        datasets:[{
+          data:ret.map(p=>p.audience_pct),
+          borderColor:'#4f6bff',
+          borderWidth:3,
+          tension:0.4, // Smoother curve
+          fill:true,
+          pointRadius:0,
+          pointHoverRadius: 5,
+          pointHoverBackgroundColor: '#fff',
+          pointHoverBorderColor: '#4f6bff',
+          pointHoverBorderWidth: 2,
+          backgroundColor:c=>{
+            const g=c.chart.ctx.createLinearGradient(0,0,0,200);
+            g.addColorStop(0,'rgba(79,107,255,.22)');
+            g.addColorStop(1,'rgba(79,107,255,0)');
+            return g;
+          }
+        }]
+      },
+      options:{
+        responsive:true,
+        maintainAspectRatio:false,
+        interaction: {
+          mode: 'index',
+          intersect: false,
+        },
+        plugins:{
+          legend:{display:false},
+          tooltip:{
+            backgroundColor: 'rgba(26, 34, 51, 0.95)',
+            titleFont: { size: 12, weight: 'normal', family: 'Inter' },
+            bodyFont: { size: 14, weight: 'bold', family: 'Inter' },
+            padding: 10,
+            cornerRadius: 8,
+            displayColors: false,
+            callbacks:{
+              title: (ctx) => {
+                const idx = ctx[0].dataIndex;
+                const l = labels[idx];
+                const m = Math.floor(l.sec / 60);
+                const s = String(l.sec % 60).padStart(2, '0');
+                return `At ${m}:${s} (${l.pct}%)`;
+              },
+              label: (ctx) => `${ctx.parsed.y}% still watching`
+            }
+          }
+        },
+        scales:{
+          x:{
+            grid:{display:false},
+            ticks:{
+              callback: function(val, index) {
+                const sec = this.getLabelForValue(val);
+                const m = Math.floor(sec / 60);
+                const s = String(sec % 60).padStart(2, '0');
+                return `${m}:${s}`;
+              },
+              maxTicksLimit: 6
+            }
+          },
+          y:{beginAtZero:true,max:100,grid:{color:'#f1f3f7', borderDash: [4, 4]}}
+        }
+      }
+    });
+  }
+
+  // insights
+  const ins=it.insights||[];
+  document.getElementById('d-ins-empty').style.display = ins.length?'none':'';
+  document.getElementById('d-insights').innerHTML = ins.map(x=>
+    `<div class="ins"><div class="h">${x.headline||'Insight'} ${x.at_timestamp?`<span class="ts">${x.at_timestamp}</span>`:''}</div><div class="b">${(x.body||'').replace(/</g,'&lt;')}</div></div>`
+  ).join('');
+
+  document.getElementById('scrim').classList.add('show');
+  document.getElementById('drawer').classList.add('show');
+}
+
+let currentTab = 0;
+function switchTab(idx) {
+  currentTab = idx;
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', parseInt(btn.dataset.tab) === idx));
+  document.querySelectorAll('.tab-content').forEach(tab => tab.classList.toggle('active', parseInt(tab.id.replace('tab-','')) === idx));
+}
+
+function closeContent(){document.getElementById('scrim').classList.remove('show');document.getElementById('drawer').classList.remove('show');}
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeContent();
+  if (document.getElementById('drawer').classList.contains('show')) {
+    if (e.key === 'ArrowRight' && currentTab < 3) switchTab(currentTab + 1);
+    if (e.key === 'ArrowLeft' && currentTab > 0) switchTab(currentTab - 1);
+  }
+});
+</script>
+</body>
+</html>

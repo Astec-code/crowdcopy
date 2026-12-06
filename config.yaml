@@ -1,0 +1,52 @@
+# ============================================================
+#  CrowdCopy configuration
+# ============================================================
+
+llm:
+  provider: gemini                           # gemini | mock  (mock = dry-run, no API calls)
+  gemini_model: gemini-3.1-pro-preview       # top tier: personas, avatars, rewrite, personalize
+  gemini_model_fast: gemini-3.5-flash        # newest flash (dropped 2026-05-19)
+  fallback_model: anthropic/claude-sonnet-4.5    # via OpenRouter, only if Gemini fails
+  max_retries: 1                             # retry Gemini once before falling back
+  cache: true                                # cache LLM responses by content hash
+  # --- max-quality / Vertex-credit-burn settings ---
+  use_vertex: true                           # force Vertex AI (draws down the GCP trial credit)
+  thinking_level: high                       # Gemini 3.x deep reasoning: minimal | low | high
+  max_output_tokens: 65535                   # allow long, fully-detailed responses
+  temperature: 1.0                           # Google's recommended default for Gemini 3 thinking models
+
+personas:
+  count: 16                                  # richer synthetic audience (was 12)
+
+review:
+  score_threshold: 80                        # 0-100; rewrite loops until the copy clears this
+  max_rewrite_iterations: 5                  # more rewrite passes = sharper copy (was 3)
+  parallel_avatars: 8                        # how many avatar reviews run at once (was 6)
+
+leads:
+  csv_path: leads/fitness_list.csv
+
+personalize:
+  llm_opening: true                          # generate a personalized first line per lead
+  batch_size: 12                             # leads per LLM call when personalizing
+
+transcribe:
+  reel_urls_path: leads/reel_urls.txt        # sidecar file: "email | reel_url" per line
+  cookies_path: credentials/instagram_cookies.txt  # Netscape-format cookies for IG
+  model: base                                # faster-whisper size: tiny|base|small|medium|large-v3
+
+send:
+  auto_send: false                           # BETA: keep false - every email is reviewed by you first
+  from_name: Your Name
+  from_email: you@yourdomain.com
+  smtp_host: smtp.gmail.com
+  smtp_port: 587
+  daily_cap: 30                              # max emails per run (deliverability safety)
+  min_delay_seconds: 45                      # randomized gap between sends
+  max_delay_seconds: 120
+  signature: |
+    Your Name | Your Funnel Guy
+    Built 12 client funnels driving $100K+ in tracked revenue.
+  # CAN-SPAM: a real mailing address is legally required for cold email. Fill this in.
+  physical_address: ""
+  unsubscribe_line: "Not relevant? Reply 'no' and you won't hear from me again."
